@@ -7,9 +7,9 @@ header{font:700 12px monospace;letter-spacing:.09em;color:#046959}h1{letter-spac
 svg{width:100%;display:block;margin:12px 0;border-radius:10px;background:#e1ece5}.stats{border-top:1px solid #d9e1e1;padding-top:14px;margin-top:14px}small{font-size:13px;color:#496369;display:block}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:7px 10px;border-bottom:1px solid #d7e0dd}td:first-child,th:first-child{text-align:left}td button{padding:0;border:0;background:none;color:#006557;text-decoration:underline}tr.active{background:#dcece5}th{text-transform:uppercase;font-size:11px;letter-spacing:.06em}.contact{color:#b0381c}.timeout{color:#916007}.complete{color:#006552}#flag{font-weight:700}#desc{margin-top:12px} @media(max-width:580px){main{padding:18px 10px}section{padding:10px}.stats>div{width:45%}select{max-width:100%}}
 </style>
 <main>
-<header><span>OCCLUDED CROSSING &nbsp; / &nbsp; PILOT 01</span><span id="source"></span></header>
+<header><span>OCCLUDED CROSSING &nbsp; / &nbsp; <span id="pilot">PILOT 01</span></span><span id="source"></span></header>
 <h1>What does a collision count miss?</h1>
-<p>Three driving rules, one obstructed crossing. Check whether the vehicle actually gets through.</p>
+<p>Compare driving rules at one obstructed crossing. Check whether the vehicle actually gets through.</p>
 <section>
 <div class="bar"><select aria-label="Trial" id="trial"></select><b id="flag"></b></div>
 <svg viewBox="0 0 920 260" aria-label="Top view with the vehicle, obstruction, visibility ray and target">
@@ -36,6 +36,11 @@ svg{width:100%;display:block;margin:12px 0;border-radius:10px;background:#e1ece5
 const [info,c,results,tracks]=__PAYLOAD__;
 const el=id=>document.getElementById(id), format=x=>x==null?'—':x.toFixed(2);
 const names={react:'React on sight',creep:'Slow approach',stop:'Stop while blocked'};
+if(info.prediction){
+ el('pilot').textContent='PILOT 02 · PHASE A';
+ names.predictive='Predictive';
+ for(const [key,speed] of Object.entries(info.fixed_mps)) names[key]='Fixed '+speed+' m/s';
+}
 const label=r=>names[r.policy]+' · '+(r.shift_s==null?'empty':(r.shift_s>0?'+':'')+format(r.shift_s)+' s');
 const geom=info.backend==='geometry';
 el('source').textContent=geom?'2D GEOMETRY  /  NO CARLA RUN':'CARLA RAYS  /  KINEMATIC MOTION';

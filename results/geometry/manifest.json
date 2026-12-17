@@ -1,0 +1,116 @@
+{
+  "backend": "geometry",
+  "generated_utc": "2026-12-17T05:36:34.849364+00:00",
+  "python": "3.9.6",
+  "base_config": {
+    "step_s": 0.05,
+    "timeout_s": 15.0,
+    "start_m": -30.0,
+    "finish_m": 6.0,
+    "length_m": 4.5,
+    "half_width_m": 1.0,
+    "person_half_size_m": 0.25,
+    "speed_mps": 10.0,
+    "creep_mps": 3.0,
+    "brake_mps2": 5.0,
+    "accelerate_mps2": 2.0,
+    "reaction_s": 0.4,
+    "bus_front_m": -2.0,
+    "bus_near_m": 2.25,
+    "bus_length_m": 10.0,
+    "bus_width_m": 2.5,
+    "curb_m": 3.5,
+    "walk_mps": 1.6,
+    "pedestrian_start_m": 5.5,
+    "arrival_shifts_s": [
+      -0.4,
+      0,
+      0.4
+    ]
+  },
+  "step_s": 0.05,
+  "speeds_mps": [
+    8,
+    10,
+    12
+  ],
+  "walks_mps": [
+    1.0,
+    1.6,
+    2.0
+  ],
+  "shifts_s": [
+    -1.5,
+    -1.4,
+    -1.3,
+    -1.2,
+    -1.1,
+    -1.0,
+    -0.9,
+    -0.8,
+    -0.7,
+    -0.6,
+    -0.5,
+    -0.4,
+    -0.3,
+    -0.2,
+    -0.1,
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5
+  ],
+  "distances_m": [
+    0.5,
+    1,
+    1.25,
+    1.5,
+    2,
+    3,
+    5,
+    8
+  ],
+  "lateral_m": [
+    1.25,
+    1.5,
+    1.75,
+    2,
+    2.25,
+    2.75
+  ],
+  "prediction": {
+    "horizon_s": 3.0,
+    "max_walk_mps": 2.0,
+    "margin_m": 1.0,
+    "grid_mps": 0.5
+  },
+  "brake_only": {
+    "horizon_s": 0.0,
+    "max_walk_mps": 2.0,
+    "margin_m": 1.0,
+    "grid_mps": 0.5
+  },
+  "source_sha256": {
+    "geometry_scan.py": "7d00b4be967c03d92ac147331b5906cc033775c06415623214a963a29ee776d8",
+    "ablation.py": "2c33b02bc0fa38a31219fe9146e66eace567516285eed843c531211a574063af",
+    "phase_b.py": "d38678fe90b9bea727aab4779c5bd37004a1554ace5a7e5ee566f42decedc733",
+    "pilot.py": "ed443c97743ae7a728dd9605f9905cd5601b602ab8ec713ab91cc50886fed3fd",
+    "scenario.json": "f17e8879c6911af0193af76474637eb0b3dc07bc6ef3c5cf0a691fa186c7b445"
+  },
+  "output_sha256": {
+    "layouts.csv": "df7d435efb573ff49adde34796f334e50a4d4b99fb6da3eb994aa7d2d56397ed",
+    "pairs.csv": "97ce966f6d552b9e9e54b7ba5107ae51aaa450b97c1192b0ceee98fa905d18ce"
+  }
+}

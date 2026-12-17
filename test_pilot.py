@@ -1,5 +1,5 @@
 import unittest
-from pilot import CONFIG, Geometry, check_pair, clearance, experiment, trial
+from pilot import CONFIG, PREDICTION, predict, Geometry, check_pair, clearance, experiment, trial
 from carla_sensor import CarlaSensor
 
 
@@ -54,6 +54,31 @@ class PilotTests(unittest.TestCase):
             c = dict(self.c, step_s=dt)
             fine, _ = experiment(Geometry(c), c)
             self.assertEqual([r["status"] for r in rows], [r["status"] for r in fine])
+
+    def test_phase_a(self):
+        rows, logs = experiment(self.sensor, self.c, phase_a=True)
+        baseline, original = experiment(self.sensor, self.c)
+        self.assertEqual(rows[:12], baseline)
+        self.assertEqual(len(logs), 56)
+        for key, log in original.items():
+            self.assertEqual(logs[key], log)
+        self.assertTrue(all(r["status"] == "complete" for r in rows[12:]))
+        self.assertLess(rows[12]["empty_delay_s"], rows[4]["empty_delay_s"])
+        self.assertLess(logs["fixed_8.0_empty"][-1]["t_s"], rows[12]["end_s"])
+        for dt in (.025, .01):
+            c = dict(self.c, step_s=dt)
+            fine, _ = experiment(Geometry(c), c, phase_a=True)
+            self.assertEqual([r["status"] for r in rows], [r["status"] for r in fine])
+
+    def test_prediction_queue_and_visibility(self):
+        self.assertEqual(predict(-30, 10, [10]*8, None, self.c), 10)
+        self.assertLess(predict(-15.5, 10, [10]*8, None, self.c), 10)
+        self.assertEqual(predict(-15.5, 10, [0]*8, None, self.c), 10)
+        self.assertEqual(predict(-5, 4, [4]*8, 2, self.c), 0)
+        # Near the bus edge, a sufficiently distant hidden person allows passage.
+        self.assertEqual(predict(-2.1, 10, [10]*8, None, self.c), 10)
+        short = dict(PREDICTION, horizon_s=0.5)
+        self.assertEqual(predict(-2.1, 10, [10]*8, None, self.c, short), 0)
 
     def test_cleanup_on_fixture_error(self):
         called = []

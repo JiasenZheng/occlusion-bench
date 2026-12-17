@@ -34,6 +34,50 @@ def decide(policy, blocked, observed_y, c):
     return c["speed_mps"]
 
 
+PREDICTION = dict(horizon_s=3.0, max_walk_mps=2.0, margin_m=1.0, grid_mps=0.5)
+FIXED = {f"fixed_{i/2:.1f}": i/2 for i in range(7, 17)}
+
+
+def advance(x, v, target, c):
+    dt = c["step_s"]
+    new_v = max(v - c["brake_mps2"] * dt, min(target, v + c["accelerate_mps2"] * dt))
+    return x + 0.5 * (v + new_v) * dt, new_v
+
+
+def predict(x, v, pending, observed_y, c, settings=PREDICTION):
+    """Test one new command followed by emergency braking on the same time grid."""
+    if observed_y is not None or x >= c["bus_front_m"]:
+        return decide("react", False, observed_y, c)
+
+    # Invert Geometry.blocked to bound the nearest possible unseen center.
+    boundary = c["bus_near_m"] / (1 - c["bus_front_m"] / x)
+    pad = c["person_half_size_m"]
+    entry = (boundary - c["half_width_m"] - pad) / settings["max_walk_mps"]
+    for command in pending:
+        x, v = advance(x, v, command, c)
+
+    dt = c["step_s"]
+    grid = settings["grid_mps"]
+    margin = settings["margin_m"]
+    entry = min(entry, settings["horizon_s"])
+    for index in range(math.floor(c["speed_mps"] / grid), -1, -1):
+        target = index * grid
+        front, speed = advance(x, v, target, c)
+        steps = len(pending) + 1
+        # Continue to rest even if the braking tail exceeds the horizon.
+        while True:
+            # Even braking maximally, the rear clears before possible entry.
+            if steps * dt < entry and front >= c["length_m"] + pad + margin:
+                return target
+            if speed == 0:
+                if front <= -pad - margin:
+                    return target
+                break
+            front, speed = advance(front, speed, 0.0, c)
+            steps += 1
+    return 0.0
+
+
 def clearance(x, y, c):
     if y is None:
         return None
@@ -47,7 +91,7 @@ def rounded(row):
     return {k: round(v, 6) if isinstance(v, float) else v for k, v in row.items()}
 
 
-def trial(policy, shift, sensor, c):
+def trial(policy, shift, sensor, c, *, prediction=PREDICTION):
     dt, v, x = c["step_s"], c["speed_mps"], c["start_m"]
     lag = round(c["reaction_s"] / dt)
     if not math.isclose(lag * dt, c["reaction_s"]):
@@ -70,7 +114,10 @@ def trial(policy, shift, sensor, c):
             first = (t, v, -x - size, v * c["reaction_s"] + v * v / (2 * c["brake_mps2"]))
         if not blocked and clear is None:
             clear = t
-        target = decide(policy, blocked, obs, c)
+        if policy == "predictive":
+            target = predict(x, v, pending, obs, c, prediction)
+        else:
+            target = decide(policy, blocked, obs, c)
         pending.append(target)
         applied = pending.popleft()
         if applied < v and brake is None:
@@ -80,9 +127,7 @@ def trial(policy, shift, sensor, c):
         if gap == 0 or x >= c["finish_m"] or i == limit:
             status = "contact" if gap == 0 else "complete" if x >= c["finish_m"] else "timeout"
             break
-        new_v = max(v - c["brake_mps2"] * dt, min(applied, v + c["accelerate_mps2"] * dt))
-        x += 0.5 * (v + new_v) * dt
-        v = new_v
+        x, v = advance(x, v, applied, c)
     sight, speed, available, stopping = first or (None,) * 4
     free_time = (c["finish_m"] - c["start_m"]) / c["speed_mps"]
     delay = t - free_time if shift is None and status == "complete" else None
@@ -109,11 +154,19 @@ def check_pair(empty, crossing):
             return
 
 
-def experiment(sensor, c):
+def experiment(sensor, c, phase_a=False):
     summary, logs = [], {}
-    for policy in POLICIES:
+    policies = POLICIES
+    if phase_a:
+        if not isinstance(sensor, Geometry):
+            raise ValueError("Phase A requires 2D geometry")
+        policies += ("predictive", *FIXED)
+    for policy in policies:
+        rule = "creep" if policy in FIXED else policy
+        config = dict(c, creep_mps=FIXED[policy]) if policy in FIXED else c
         for shift in [None] + c["arrival_shifts_s"]:
-            result, log = trial(policy, shift, sensor, c)
+            result, log = trial(rule, shift, sensor, config)
+            result["policy"] = policy
             if shift is None:
                 empty = log
             else:
@@ -142,7 +195,10 @@ def main():
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2000)
     parser.add_argument("--dedicated-server", action="store_true", help="Confirm disposable CARLA session")
+    parser.add_argument("--phase-a", action="store_true", help="Add prediction and fixed speeds (2D only)")
     args = parser.parse_args()
+    if args.phase_a and args.backend != "geometry":
+        parser.error("Phase A requires 2D geometry")
     if args.out.exists():
         parser.error("Choose a new output directory")
     if args.backend == "carla":
@@ -153,7 +209,9 @@ def main():
             summary, logs = experiment(sensor, CONFIG)
     else:
         sensor = Geometry(CONFIG)
-        summary, logs = experiment(sensor, CONFIG)
+        if args.phase_a:
+            sensor.info.update(prediction=PREDICTION, fixed_mps=dict(creep=CONFIG["creep_mps"], **FIXED))
+        summary, logs = experiment(sensor, CONFIG, args.phase_a)
     out = args.out
     (out / "logs").mkdir(parents=True)
     write_csv(out / "summary.csv", summary)
