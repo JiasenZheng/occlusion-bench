@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Occluded crossing · Pilot results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#162f35;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1060px;margin:auto;padding:32px 22px}header,.bar,.stats{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{font:700 12px monospace;letter-spacing:.09em;color:#046959}h1{letter-spacing:-.045em;font-size:clamp(30px,4vw,48px);line-height:1.1;margin:24px 0 6px}p{margin:6px 0 19px;color:#456067}section{border:1px solid #d7e0dd;border-radius:16px;padding:18px;background:white}h2{font-size:20px;margin:26px 0 6px}b,button{font-weight:650}button,select{color:inherit;background:white;border:1px solid #abc1bf;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}button#play{background:#076c60;color:white;min-width:84px}input{min-width:96px;flex:1;accent-color:#087c6c}
+svg{width:100%;display:block;margin:12px 0;border-radius:10px;background:#e1ece5}.stats{border-top:1px solid #d9e1e1;padding-top:14px;margin-top:14px}small{font-size:13px;color:#496369;display:block}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:7px 10px;border-bottom:1px solid #d7e0dd}td:first-child,th:first-child{text-align:left}td button{padding:0;border:0;background:none;color:#006557;text-decoration:underline}tr.active{background:#dcece5}th{text-transform:uppercase;font-size:11px;letter-spacing:.06em}.contact{color:#b0381c}.timeout{color:#916007}.complete{color:#006552}#flag{font-weight:700}#desc{margin-top:12px} @media(max-width:580px){main{padding:18px 10px}section{padding:10px}.stats>div{width:45%}select{max-width:100%}}
+</style>
+<main>
+<header><span>OCCLUDED CROSSING &nbsp; / &nbsp; PILOT 01</span><span id="source"></span></header>
+<h1>What does a collision count miss?</h1>
+<p>Three driving rules, one obstructed crossing. Check whether the vehicle actually gets through.</p>
+<section>
+<div class="bar"><select aria-label="Trial" id="trial"></select><b id="flag"></b></div>
+<svg viewBox="0 0 920 260" aria-label="Top view with the vehicle, obstruction, visibility ray and target">
+<rect y="36" width="920" height="155" fill="#2b434c"/>
+<path d="M0 113H920" stroke="#98aeb3" stroke-dasharray="21 17" stroke-width="2"/>
+<path d="M720 36V191" stroke="#d4dedc" stroke-width="40" stroke-dasharray="7 6" opacity=".68"/>
+<path d="M840 37V190" stroke="#67cfbc" stroke-width="2" stroke-dasharray="5 4"/>
+<g font-family="system-ui" font-size="14" font-weight="600" fill="#23404a"><text x="18" y="24">TOP VIEW · 20 px / m</text><text x="840" y="24" text-anchor="middle">Finish</text><text x="720" y="246" text-anchor="middle">Crossing</text></g>
+<g id="block"><rect width="200" height="50" rx="4" fill="#b8cbce"/><path d="M8 5h181v8H8z M8 37h181v8H8z" fill="#829ea6"/><text id="vehicle" x="100" y="30" text-anchor="middle" font-size="14" fill="#1d3b43"></text></g>
+<g id="ego"><rect x="-90" y="-20" width="90" height="40" rx="7" fill="#59ddc6"/><rect x="-68" y="-16" width="46" height="32" rx="6" fill="#195558"/><path d="M-15 -8l9 8 -9 8z" fill="#123c45"/></g>
+<line id="sight" x2="720" stroke-width="3"/>
+<circle id="target" cx="720" r="7" stroke="white" stroke-width="2"/>
+</svg>
+<div class="bar"><button id="play">Play</button><input type="range" min="0" value="0" id="time" aria-label="Simulation time"><b id="stamp"></b></div>
+<div class="stats" id="stats"></div>
+</section>
+<p id="desc"></p>
+<h2>Every trial</h2>
+<p>Select a run to inspect its first visible frame. Distances are measured at first sight.</p>
+<div class="scroll"><table><thead><tr><th>Rule · arrival</th><th>Outcome</th><th>End (s)</th><th>First sight (s)</th><th>Available (m)</th><th>To stop (m)</th><th>Empty delay (s)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="notes"></p><p>Deterministic examples only. No learned model, camera detection, physical crash test or estimate of real-world risk. A dash means unavailable or inapplicable. A timeout leaves the task unfinished.</p>
+</main>
+<script>
+const [info,c,results,tracks]=__PAYLOAD__;
+const el=id=>document.getElementById(id), format=x=>x==null?'—':x.toFixed(2);
+const names={react:'React on sight',creep:'Slow approach',stop:'Stop while blocked'};
+const label=r=>names[r.policy]+' · '+(r.shift_s==null?'empty':(r.shift_s>0?'+':'')+format(r.shift_s)+' s');
+const geom=info.backend==='geometry';
+el('source').textContent=geom?'2D GEOMETRY  /  NO CARLA RUN':'CARLA RAYS  /  KINEMATIC MOTION';
+el('vehicle').textContent=geom?'Bus proxy':'Van proxy';
+el('block').setAttribute('transform','translate('+(720+20*c.bus_front_m)+','+(75+20*c.bus_near_m)+')');
+const w=geom?20*c.bus_length_m:40*info.box_half_extents_m[0],h=geom?20*c.bus_width_m:40*info.box_half_extents_m[1];
+el('block').setAttribute('transform',el('block').getAttribute('transform')+' translate('+(-w)+',0) scale('+w/200+','+h/50+')');
+let run,log,timer;
+const range=el('time'),menu=el('trial');
+function draw(){
+ const [t,x,v,y,blocked,seen]=log[+range.value], sx=720+x*20, sy=75+20*(y??c.curb_m);
+ el('ego').setAttribute('transform','translate('+sx+',75)');
+ const sight=el('sight'),hidden=y==null?blocked:!seen;
+ for(const [k,val] of Object.entries({x1:sx,y1:75,y2:sy,stroke:hidden?'#ffba65':'#8deada','stroke-dasharray':hidden?'6 5':'none'}))sight.setAttribute(k,val);
+ el('target').setAttribute('cy',sy);el('target').setAttribute('fill',y==null?'#37535c':'#ec6b36');
+ el('stamp').textContent=format(t)+' / '+format(run.end_s)+' s';
+ el('stats').innerHTML=[['Speed',format(v)+' m/s'],['Pedestrian',y==null?'Absent':seen?'Visible':'Hidden'],['Curb sight line',blocked?'Blocked':'Open'],['Distance to crossing',format(-x)+' m']].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('');
+}
+function pause(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+function select(i){
+ pause();menu.value=i;run=results[i];log=tracks[run.run];range.max=log.length-1;
+ range.value=Math.max(0,log.findIndex(a=>a[5]));el('flag').textContent='Outcome · '+run.status;el('flag').className=run.status;
+ Array.from(el('rows').children).forEach((tr,j)=>tr.classList.toggle('active',+i===j));
+ el('desc').textContent=(run.scene==='empty'?'The marker shows the curb reference point. ':'The orange marker shows the pedestrian, even while hidden from the controller. ')+'A dashed ray is obstructed. The drawn shapes illustrate the logged positions.';
+ draw();
+}
+results.forEach((r,i)=>{
+ menu.add(new Option(label(r),i));
+ const row=el('rows').insertRow();const b=document.createElement('button');b.textContent=label(r);b.onclick=()=>select(i);row.insertCell().append(b);
+ const status=row.insertCell();status.className=r.status;status.textContent=r.status;
+ for(const n of [r.end_s,r.first_visible_s,r.available_m,r.stopping_m,r.empty_delay_s])row.insertCell().textContent=format(n);
+});
+menu.onchange=()=>select(+menu.value);range.oninput=()=>{pause();draw()};
+el('play').onclick=()=>{if(timer)return pause();if(range.value===range.max)range.value=0;timer=setInterval(()=>{range.stepUp();draw();if(range.value===range.max)pause()},1000*c.step_s)};
+el('notes').textContent='Stopping estimate uses '+c.reaction_s+' s of reaction time and '+c.brake_mps2+' m/s² of braking. Empty delay is extra time to finish relative to uninterrupted travel. Arrival offsets shift the person’s trajectory.';
+select(results.findIndex(r=>r.policy==='react'&&r.shift_s===0));
+</script>
+</html>

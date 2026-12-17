@@ -1,0 +1,56 @@
+{
+  "backend": "geometry",
+  "occluder": "rectangular bus proxy",
+  "generated_utc": "2026-12-17T04:48:16.153400+00:00",
+  "python": "3.9.6",
+  "scenario": {
+    "step_s": 0.05,
+    "timeout_s": 15.0,
+    "start_m": -30.0,
+    "finish_m": 6.0,
+    "length_m": 4.5,
+    "half_width_m": 1.0,
+    "person_half_size_m": 0.25,
+    "speed_mps": 10.0,
+    "creep_mps": 3.0,
+    "brake_mps2": 5.0,
+    "accelerate_mps2": 2.0,
+    "reaction_s": 0.4,
+    "bus_front_m": -2.0,
+    "bus_near_m": 2.25,
+    "bus_length_m": 10.0,
+    "bus_width_m": 2.5,
+    "curb_m": 3.5,
+    "walk_mps": 1.6,
+    "pedestrian_start_m": 5.5,
+    "arrival_shifts_s": [
+      -0.4,
+      0,
+      0.4
+    ]
+  },
+  "source_sha256": {
+    "carla_sensor.py": "fa64afb0864cdc2f81e405d6f134b795710711e91f70ca6af7bc862aaa065639",
+    "pilot.py": "fb3831a5b3c7522eac833809db73bafedecc09e89b21df407cfcaed4157038a5",
+    "report.py": "b3a22d073a20c53cf2a88c88da4e20f9bffdcb77ef895372a4d395b1250ffad2",
+    "test_pilot.py": "622c9b024011e7d58d6c1151d27809702d8a466bbbaedb71ec21660bb4ddd4cd",
+    "scenario.json": "f17e8879c6911af0193af76474637eb0b3dc07bc6ef3c5cf0a691fa186c7b445",
+    "template.html": "65053a229092166bb17bac494b82e3a9d978b01c3a76c787998713068b70b984"
+  },
+  "output_sha256": {
+    "logs/creep_+0.00.csv": "fc4919d4cb691b3682291de2186a4d0dfd8e9105146f7a8990bb065c1f984d52",
+    "logs/creep_+0.40.csv": "c084a961b6c320581c95cd3989869deed1cc88a509ac4f0d9ccd9551d3169ae7",
+    "logs/creep_-0.40.csv": "fc469c7fd5550f526e1c8b175b1ca4bfe5b0e118b6aee1941fcb592857d886db",
+    "logs/creep_empty.csv": "77b4e1e71b08060cb593127acc7de2378c2f797bd06efd3279c2cc8587d8fa11",
+    "logs/react_+0.00.csv": "cb7f4a07c807a4c027469512017a235dbca5ae1412c724d40ccd668ccedf343c",
+    "logs/react_+0.40.csv": "cbe85d61dd13faf3ef9a020b64e7a2e3e6d3e11b3a6a856244f36038ba7e3d36",
+    "logs/react_-0.40.csv": "d2f95f84a433abb176f352b79b5cfa23b907980affbb0abd40fde9c18af7e611",
+    "logs/react_empty.csv": "87bb55b5238f4258eaadeba2e41c18c3342bcdde0aa71850d7a87bc53443c8f1",
+    "logs/stop_+0.00.csv": "05ace5439525576766ffa42c99f9972c544fc22532710f8d5d774e32611677eb",
+    "logs/stop_+0.40.csv": "47c970c79073c738f365e406d39558f93c5a10aad597f0e5135ace7d6a078c17",
+    "logs/stop_-0.40.csv": "e47faa6d55afa78a7161d374363a2546cfa613e616ae1cf2eee4d61fa7956cdc",
+    "logs/stop_empty.csv": "405e28926ff80d4bf2a15ac0896fa7f5010a92bd70a3438ca92f5f189a918b91",
+    "report.html": "11e55fda5bdf91eb0342d8f34ed1031e6774d946ebfc3a8f50cf5a76b1965598",
+    "summary.csv": "3c5d486d602fef59cda9d83eee8efd5637292c07439401ea224ef3d123717361"
+  }
+}

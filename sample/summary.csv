@@ -1,0 +1,13 @@
+run,policy,scene,shift_s,status,end_s,first_visible_s,sight_speed_mps,available_m,stopping_m,first_brake_s,curb_visible_s,min_gap_m,empty_delay_s
+react_empty,react,empty,,complete,3.6,,,,,,2.45,,0.0
+react_-0.40,react,crossing,-0.4,complete,7.0,1.45,10.0,15.25,14.0,1.85,2.6,1.251,
+react_+0.00,react,crossing,0,contact,3.3,1.8,10.0,11.75,14.0,2.2,2.5,0.0,
+react_+0.40,react,crossing,0.4,contact,3.1,2.1,10.0,8.75,14.0,2.5,2.45,0.0,
+creep_empty,creep,empty,,complete,8.05,,,,,0.4,5.6,,4.45
+creep_-0.40,creep,crossing,-0.4,complete,10.85,1.5,4.5,17.775,3.825,0.4,8.4,8.938238,
+creep_+0.00,creep,crossing,0,complete,10.9,1.85,3.0,16.5,2.1,0.4,8.45,8.443376,
+creep_+0.40,creep,crossing,0.4,complete,10.9,2.25,3.0,15.3,2.1,0.4,8.45,7.867039,
+stop_empty,stop,empty,,timeout,15.0,,,,,0.4,,,
+stop_-0.40,stop,crossing,-0.4,timeout,15.0,1.5,4.5,17.775,3.825,0.4,,15.75,
+stop_+0.00,stop,crossing,0,timeout,15.0,1.85,2.75,16.50625,1.85625,0.4,,15.75,
+stop_+0.40,stop,crossing,0.4,timeout,15.0,2.25,0.75,15.80625,0.35625,0.4,,15.75,
