@@ -1,0 +1,11 @@
+policy,scene,trials,completed,timeouts,contacts,swept_contacts,committed,mean_s,min_gap_m
+brake,empty,63,36,27,0,0,0,,
+brake,pedestrian,5292,5292,0,0,0,0,8.610421,1.0
+go,empty,63,48,15,0,0,48,,
+go,pedestrian,5292,5108,0,184,188,1467,,0.0
+peek,empty,63,63,0,0,0,0,6.042857,
+peek,pedestrian,5292,5292,0,0,0,0,8.579989,0.1
+dual,empty,63,63,0,0,0,63,5.551587,
+dual,pedestrian,5292,5099,0,193,197,1501,,0.0
+guarded,empty,63,63,0,0,0,63,5.853968,
+guarded,pedestrian,5292,5292,0,0,0,0,8.579989,0.1

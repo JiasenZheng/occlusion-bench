@@ -4,6 +4,14 @@ How should an autonomous vehicle or a robot move when part of its path is hidden
 
 The first experiment covers a road crossing. A planned indoor experiment will examine a robot carrying a box through a doorway. All results in this release are from the road crossing.
 
+## Pilot 03 · Can the vehicle finish a hidden crossing?
+
+In 48 simulated layouts, moving closer to gain sight resolved all 54 empty-crossing timeouts, with a smaller minimum gap. Committing to passage reduced mean empty time by a further 0.522 s. When pedestrians exceeded the assumed speed bound, that commitment led to 589 contacts in 5,859 stress cases. The release includes failures and a more conservative follow-up.
+
+[Study and reproduction](PASSAGE.md) · [Two-page brief](output/pdf/occlusion-bench.pdf) · [Offline comparison replay](results/passage/replay.html) · [Data](results/passage)
+
+Download the replay and open it locally. Use the case menu to compare two policies on the same timeline. Run `python3 verify_study.py` to check the published records.
+
 ## Pilot 01 · Occluded crossing
 
 Can a vehicle avoid a crossing pedestrian and still get through an empty crossing? This small, deterministic experiment tests three rules against the same parked obstruction.

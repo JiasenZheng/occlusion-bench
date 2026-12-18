@@ -1,0 +1,13 @@
+base,variant,scene,recovered,lost,both_completed,faster,tied,slower,mean_saved_s
+brake,go,empty,6,0,45,45,0,0,0.662222
+brake,go,pedestrian,0,504,5355,1888,3467,0,1.826209
+brake,peek,empty,18,0,45,0,45,0,0.0
+brake,peek,pedestrian,0,0,5859,1435,4424,0,0.027513
+peek,dual,empty,0,0,63,63,0,0,0.561905
+peek,dual,pedestrian,0,589,5270,2071,3199,0,2.003046
+brake,dual,empty,18,0,45,45,0,0,0.662222
+brake,dual,pedestrian,0,589,5270,3081,2189,0,2.030579
+peek,guarded,empty,0,0,63,63,0,0,0.220635
+peek,guarded,pedestrian,0,0,5859,590,5269,0,0.563074
+brake,guarded,empty,18,0,45,45,0,0,0.27
+brake,guarded,pedestrian,0,0,5859,2022,3837,0,0.590587

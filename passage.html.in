@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Occlusion Bench | Paired crossing replay</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 -apple-system,system-ui,sans-serif;background:#f4f5f2;color:#122f39;margin:0}
+main{max-width:1000px;margin:auto;padding:32px 18px}header,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:#036c66;font:bold 12px monospace;letter-spacing:.12em}h1{font-size:clamp(27px,4vw,42px);margin:20px 0 10px;letter-spacing:-.04em}
+select,button{font:inherit;color:inherit;border:1px solid #b5c8c8;border-radius:7px;background:white;padding:7px 12px}button{background:#08665f;color:white;cursor:pointer}
+input{flex:1;min-width:100px;accent-color:#08665f}article{background:white;border:1px solid #d5deda;border-radius:12px;padding:14px;margin:12px 0}
+canvas{width:100%;display:block}p,small{color:#426068}small{display:block;margin-top:6px}b{font-variant-numeric:tabular-nums}.hit{color:#aa3a1f}#note{border-left:4px solid #008574;padding-left:12px}
+</style><main>
+<header><span>OCCLUSION BENCH / 03</span><span>2D SIMULATION · 50 MS</span></header>
+<h1>When should a vehicle commit?</h1>
+<div class="bar"><select id="case" aria-label="Case"></select><span id="params"></span></div><p id="note"></p>
+<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" value="0" aria-label="Frame"><b id="clock"></b><button id="reset">Reset</button></div>
+<div id="panels"></div>
+<small>The green vehicle travels right. The rectangle above the lane blocks sight. A dashed ray shows hidden ground truth for the reader. A solid ray indicates detection. A pedestrian beyond the upper edge is off screen. Each panel freezes at its last sample.</small>
+<small>Outcomes include the continuous interval check. An overlap between samples may be invisible on the slider. Commitment locks the cruise request. This offline replay uses synthetic scenarios and contains no driving guidance.</small>
+</main><script>
+const clips=__DATA__, el=id=>document.getElementById(id),menu=el("case"),slider=el("time");
+let timer=null,clip;
+clips.forEach((c,i)=>menu.add(new Option(c.title,i)));
+const labels={brake:"Brake",go:"Go",peek:"Peek",dual:"Dual",guarded:"Guarded"};
+for(let j=0;j<2;j++){
+ const panel=document.createElement("article");
+ panel.innerHTML='<div class="row"><select aria-label="Policy '+(j+1)+'"></select><b></b></div><canvas width="1800" height="364"></canvas><div class="row"><span></span><small></small></div>';
+ el("panels").append(panel);const sel=panel.querySelector("select");Object.keys(labels).forEach(k=>sel.add(new Option(labels[k],k)));sel.onchange=draw;
+}
+const panels=[...document.querySelectorAll("article")];
+function draw(){
+ const i=+slider.value;el("clock").textContent=(i*.05).toFixed(2)+" s";
+ for(const panel of panels){
+ const sel=panel.querySelector("select"),r=clip.tracks[sel.value],a=r.log[Math.min(i,r.log.length-1)], [t,x,v,y,seen,request,applied,commit]=a;
+ const ctx=panel.querySelector("canvas").getContext("2d"),X=n=>720+20*n,Y=n=>134-20*n;
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,900,182);
+ function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ box(0,0,900,182,"#f0f5f3");box(0,111,900,46,"#284956");box(715,0,10,182,"#c6d6d2");box(X(6),0,3,182,"#1a8e7c");
+ box(X(-clip.d-10),Y(clip.y+2.5),200,50,"#8497a2");box(X(x-4.5),114,90,40,"#48d5bb");
+ if(y!=null){ctx.beginPath();ctx.setLineDash(seen?[]:[6,4]);ctx.strokeStyle=seen?"#cd4c20":"#b07739";ctx.lineWidth=2;ctx.moveTo(X(x),134);ctx.lineTo(720,Y(y));ctx.stroke();box(715,Y(y)-5,10,10,"#ed6227")}
+ const b=panel.querySelector("b");b.className=r.swept_contact?"hit":"";
+ b.textContent=(r.swept_contact?(r.status==="complete"?"Overlap between samples":"Contact"):r.status==="timeout"?"Timeout":"Finished")+" · "+r.end_s.toFixed(2)+" s";
+ panel.querySelector("span").textContent=t.toFixed(2)+" s   /   "+v.toFixed(2)+" m/s   /   "+(commit?"Committed":seen?"Visible":y==null?"Empty":"Hidden");
+ panel.querySelector("small").textContent="Requested "+request.toFixed(1)+" · Applied "+applied.toFixed(1)+" m/s";
+ }}
+function pause(){clearInterval(timer);timer=null;el("play").textContent="Play"}
+function load(){pause();clip=clips[+menu.value];slider.value=0;slider.max=Math.max(...Object.values(clip.tracks).map(t=>t.log.length))-1;
+ el("note").textContent=clip.note;el("params").textContent="Front offset "+clip.d+" m · Lateral "+clip.y+" m · Vehicle "+clip.v+" m/s"+(clip.w?" · Pedestrian "+clip.w+" m/s":"");
+ panels[0].querySelector("select").value=["brake","peek","dual","dual"][+menu.value];panels[1].querySelector("select").value=+menu.value<2?"dual":"guarded";draw()}
+el("play").onclick=()=>{if(timer)return pause();if(slider.value===slider.max)slider.value=0;el("play").textContent="Pause";timer=setInterval(()=>{slider.value=+slider.value+1;draw();if(slider.value===slider.max)pause()},50)};
+el("reset").onclick=()=>{pause();slider.value=0;draw()};menu.onchange=load;slider.oninput=()=>{pause();draw()};load()
+</script></html>

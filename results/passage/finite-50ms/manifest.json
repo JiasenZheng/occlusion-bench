@@ -1,0 +1,76 @@
+{
+  "grid": "finite",
+  "step_s": 0.05,
+  "start_y": 6.75,
+  "axes": [
+    [
+      0.45,
+      0.9,
+      1.2,
+      1.4,
+      2.4,
+      4.5,
+      7.5
+    ],
+    [
+      1.35,
+      1.9,
+      2.6
+    ],
+    [
+      8.5,
+      10.5,
+      11.5
+    ],
+    [
+      1.75,
+      2.25,
+      3.25,
+      4.75
+    ],
+    [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.25,
+      3.5,
+      3.75,
+      4.0,
+      4.25,
+      4.5,
+      4.75,
+      5.0
+    ]
+  ],
+  "policies": [
+    "brake",
+    "go",
+    "peek",
+    "dual",
+    "guarded"
+  ],
+  "source_sha256": {
+    "challenge.py": "1d6283665b0ba5c4aa0f526d41d80ee74e55f82660a93e25c659bb0ae0cb6edf",
+    "study.py": "5fd01903cc9b63b383d078440fdda8c85f74e076c4e633353aa1e7664b4dc02e",
+    "crossing_control.py": "511e2a2b23693257dbe63e372afed89fc79c488ac3682faae0b0ae710650a4a8",
+    "pilot.py": "ed443c97743ae7a728dd9605f9905cd5601b602ab8ec713ab91cc50886fed3fd",
+    "scenario.json": "f17e8879c6911af0193af76474637eb0b3dc07bc6ef3c5cf0a691fa186c7b445",
+    "ablation.py": "2c33b02bc0fa38a31219fe9146e66eace567516285eed843c531211a574063af",
+    "geometry_scan.py": "7d00b4be967c03d92ac147331b5906cc033775c06415623214a963a29ee776d8",
+    "phase_b.py": "d38678fe90b9bea727aab4779c5bd37004a1554ace5a7e5ee566f42decedc733"
+  },
+  "output_sha256": {
+    "metrics.csv": "0a982b78a390b14a386cf84acb4025190ed1611e3aaea564776c834cd5241f45",
+    "trials.csv.gz": "7a68d4b4a8797946b7d9cdc84ca6763f93763fdbb8d9fe6a5a6ac90fb07f7eff"
+  }
+}
