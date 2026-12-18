@@ -59,6 +59,8 @@ Guarded used a bound chosen after seeing the speed stress grid. These checks do 
 
 ## Verify or reproduce
 
+Run `python3 reproduce.py --full` for a fresh simulation and exact comparisons against the release. The [reproduction guide](REPRODUCE.md) covers Windows, quick checks, CI, expected output and discrepancy reports. The following commands expose the individual stages.
+
 Use Python 3.9 or newer and the standard library from the repository root. The first two commands check the included release. The next commands regenerate data in fresh directories and rebuild the offline replay from the published records.
 
 ```sh

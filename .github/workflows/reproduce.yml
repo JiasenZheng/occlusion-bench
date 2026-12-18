@@ -1,0 +1,58 @@
+name: Reproduce Occlusion Bench
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reproduce-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    name: ${{ matrix.mode }} / ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11", mode: quick}
+          - {os: macos-latest, python: "3.13", mode: quick}
+          - {os: windows-latest, python: "3.14", mode: quick}
+          - {os: ubuntu-latest, python: "3.12", mode: full}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check records and replay examples
+        if: matrix.mode == 'quick'
+        run: python -B reproduce.py --out runs/ci
+      - name: Check records and regenerate all six grids
+        if: matrix.mode == 'full'
+        run: python -B reproduce.py --full --out runs/ci
+      - name: Check for changes to tracked files
+        if: always()
+        run: git diff --exit-code HEAD --
+      - name: Save report and offline replays
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.mode }}-${{ matrix.os }}-py${{ matrix.python }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            runs/ci/report.json
+            runs/ci/replay.html
+            runs/ci/sample/report.html
+            runs/ci/passage/*/metrics.csv
+            runs/ci/passage/*/effects.csv

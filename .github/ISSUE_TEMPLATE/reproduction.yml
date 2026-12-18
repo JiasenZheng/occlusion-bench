@@ -1,0 +1,46 @@
+name: Reproduction report
+description: Share a match, a discrepancy or a setup problem.
+title: "[Reproduction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please report only what you ran. A mismatch is useful. This is a public issue.
+        Remove private paths, names, tokens and sensitive data before sharing.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: What did you run?
+      options:
+        - Full regeneration
+        - Quick check
+        - Setup only
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit SHA or ZIP source
+      description: Use the commit in report.json or the download link and date.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and command
+      description: OS, CPU architecture, Python version, command, and any local changes.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Observed result
+      description: Include the final line or first error and any difference from the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Optional context
+      description: What did you evaluate? Include a reviewed report.json or public run link if useful.

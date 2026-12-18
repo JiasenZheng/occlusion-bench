@@ -4,6 +4,19 @@ How should an autonomous vehicle or a robot move when part of its path is hidden
 
 The first experiment covers a road crossing. A planned indoor experiment will examine a robot carrying a box through a doorway. All results in this release are from the road crossing.
 
+## Start here
+
+[![Reproduce Occlusion Bench](https://github.com/JiasenZheng/occlusion-bench/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/JiasenZheng/occlusion-bench/actions/workflows/reproduce.yml)
+
+[Download ZIP](https://github.com/JiasenZheng/occlusion-bench/archive/refs/heads/main.zip) and extract it. Open `results/passage/replay.html` to compare policies in a browser, or run these commands from the project folder with Python 3.9+. The 2D study needs only the standard library.
+
+```sh
+python3 reproduce.py         # Quick check of the release and replay examples
+python3 reproduce.py --full  # Also regenerate all six Pilot 03 grids
+```
+
+On Windows use `py -3` instead of `python3`. Results go into a new folder under `runs/`. [Reproduction guide](REPRODUCE.md) · [Report a match or discrepancy](https://github.com/JiasenZheng/occlusion-bench/issues/new?template=reproduction.yml)
+
 ## Pilot 03 · Can the vehicle finish a hidden crossing?
 
 In 48 simulated layouts, moving closer to gain sight resolved all 54 empty-crossing timeouts, with a smaller minimum gap. Committing to passage reduced mean empty time by a further 0.522 s. When pedestrians exceeded the assumed speed bound, that commitment led to 589 contacts in 5,859 stress cases. The release includes failures and a more conservative follow-up.
