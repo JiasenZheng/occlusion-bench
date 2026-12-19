@@ -1,5 +1,7 @@
 # Occlusion Bench
 
+Maintained by [Jiasen Zheng](https://github.com/JiasenZheng).
+
 How should an autonomous vehicle or a robot move when part of its path is hidden? Occlusion Bench pairs a hidden hazard with an empty path to measure both contact and task completion.
 
 The first experiment covers a road crossing. A planned indoor experiment will examine a robot carrying a box through a doorway. All results in this release are from the road crossing.
